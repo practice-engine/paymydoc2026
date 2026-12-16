@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Pay My Doc Admin Panel</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --primary: #5CB85C;
+    --primary-dark: #3E8E41;
+    --primary-deep: #1F7A3A;
+    --green-50: #ECFDF3;
+    --amber: #F59E0B;
+    --amber-50: #FEF3C7;
+    --red: #EF4444;
+    --red-50: #FEE2E2;
+    --blue: #2563EB;
+    --blue-50: #EFF6FF;
+    --violet-50: #EDE9FE;
+    --violet: #5B21B6;
+    --text: #111827;
+    --text-2: #374151;
+    --text-secondary: #6B7280;
+    --text-muted: #9CA3AF;
+    --border: #E5E7EB;
+    --border-soft: #F1F3F5;
+    --bg: #F4F6F8;
+    --card-bg: #FFFFFF;
+  }
+
+  html, body { height: 100%; }
+  body {
+    font-family: 'Roboto', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ===== APP SHELL ===== */
+  .shell { max-width: 1180px; margin: 0 auto; padding: 28px 28px 80px; }
+
+  /* ===== TOP BAR ===== */
+  .appbar {
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 40;
+  }
+  .appbar-inner {
+    max-width: 1180px; margin: 0 auto;
+    padding: 0 28px; height: 58px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .appbar-logo {
+    display: flex; align-items: center; gap: 9px;
+    font-weight: 900; font-size: 16px; letter-spacing: -0.3px;
+    color: var(--text); text-decoration: none;
+  }
+  .logo-mark {
+    width: 32px; height: 32px; border-radius: 9px; background: var(--green-50);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--primary-deep); font-size: 14px;
+  }
+  .appbar-nav { display: flex; align-items: center; gap: 4px; }
+  .nav-link {
+    font-size: 13.5px; font-weight: 600; color: var(--text-secondary);
+    text-decoration: none; padding: 7px 14px; border-radius: 8px; transition: all .15s;
+  }
+  .nav-link:hover { background: #F3F4F6; color: var(--text); }
+  .nav-link.active { background: var(--green-50); color: var(--primary-deep); }
+  .appbar-spacer { flex: 1; }
+  .appbar-user {
+    display: flex; align-items: center; gap: 9px;
+    font-size: 13px; color: var(--text-2); font-weight: 500;
+  }
+  .avatar {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: var(--primary); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11.5px; font-weight: 700;
+  }
+
+  /* ===== PAGE HEADERS ===== */
+  .page-head { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 22px; }
+  .back-btn {
+    width: 34px; height: 34px; flex-shrink: 0;
+    border-radius: 9px; border: 1px solid var(--border); background: #fff;
+    color: var(--text-2); cursor: pointer; font-size: 14px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all .15s;
+  }
+  .back-btn:hover { background: var(--green-50); border-color: var(--primary); color: var(--primary-deep); }
+  .page-title {
+    font-size: 27px; font-weight: 900; letter-spacing: -0.8px;
+    color: var(--primary-deep); line-height: 1.15;
+  }
+  .page-sub { font-size: 13.5px; color: var(--text-secondary); margin-top: 3px; }
+  .head-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; padding-top: 4px; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-family: inherit; font-size: 13px; font-weight: 600;
+    padding: 8px 14px; border-radius: 9px; border: 1px solid var(--border);
+    background: #fff; color: var(--text-2); cursor: pointer;
+    transition: all .15s; white-space: nowrap;
+  }
+  .btn:hover { background: #F9FAFB; border-color: #D1D5DB; }
+  .btn i { font-size: 12px; }
+  .btn-link {
+    border: none; background: none; color: var(--primary-dark);
+    padding: 8px 6px; font-weight: 600;
+  }
+  .btn-link:hover { background: var(--green-50); }
+  .btn-primary {
+    background: var(--primary); border-color: var(--primary); color: #fff;
+    box-shadow: 0 2px 8px rgba(92,184,92,.25);
+  }
+  .btn-primary:hover { background: var(--primary-dark); border-color: var(--primary-dark); }
+
+  /* ===== TABS ===== */
+  .tabs {
+    display: flex; gap: 2px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 22px;
+  }
+  .tab {
+    padding: 11px 26px; font-size: 13.5px; font-weight: 500;
+    color: var(--text-secondary); background: none; border: none;
+    border-bottom: 2px solid transparent; cursor: pointer;
+    font-family: inherit; transition: color .15s, border-color .15s;
+    margin-bottom: -1px;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--primary-dark); border-bottom-color: var(--primary); font-weight: 600; }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; animation: fadeIn .22s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  /* ===== CARD ===== */
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.04);
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+  .card-pad { padding: 22px 24px; }
+  .card-head {
+    padding: 20px 24px 16px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .card-title { font-size: 17px; font-weight: 700; letter-spacing: -0.2px; }
+  .card-head .spacer { flex: 1; }
+
+  /* ===== FILTER BAR ===== */
+  .filter-bar {
+    display: flex; align-items: center; gap: 12px;
+    padding: 0 24px 16px;
+  }
+  .select, .search {
+    font-family: inherit; font-size: 13px; color: var(--text-2);
+    border: 1px solid var(--border); border-radius: 9px;
+    padding: 9px 13px; background: #fff; outline: none;
+  }
+  .select { min-width: 210px; cursor: pointer; appearance: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2.5'><polyline points='6 9 12 15 18 9'/></svg>");
+    background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px; }
+  .search { min-width: 290px; }
+  .select:focus, .search:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(92,184,92,.12); }
+
+  /* ===== TABLE ===== */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead th {
+    text-align: left; padding: 10px 11px;
+    font-size: 10.5px; font-weight: 700; letter-spacing: .07em;
+    text-transform: uppercase; color: var(--text-muted);
+    background: #FBFCFD;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  tbody td {
+    padding: 13px 11px;
+    border-bottom: 1px solid var(--border-soft);
+    color: var(--text-2); white-space: nowrap;
+  }
+  tbody tr { cursor: pointer; transition: background .12s; }
+  tbody tr:hover td { background: #F9FBF9; }
+  tbody tr.selected td { background: var(--green-50); }
+  tbody tr:last-child td { border-bottom: none; }
+  .cell-strong { color: var(--text); font-weight: 500; }
+  .cell-mono { font-variant-numeric: tabular-nums; }
+  .cell-muted { color: var(--text-muted); }
+
+  .table-foot {
+    padding: 13px 20px; font-size: 12.5px; color: var(--text-secondary);
+    border-top: 1px solid var(--border-soft);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .table-foot .spacer { flex: 1; }
+
+  /* ===== BADGES ===== */
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 10px; border-radius: 20px;
+    font-size: 11.5px; font-weight: 600; white-space: nowrap;
+  }
+  .badge-green  { background: var(--green-50);  color: #15803D; }
+  .badge-amber  { background: var(--amber-50);  color: #B45309; }
+  .badge-red    { background: var(--red-50);    color: #B91C1C; }
+  .badge-blue   { background: var(--blue-50);   color: #1D4ED8; }
+  .badge-violet { background: var(--violet-50); color: var(--violet); }
+  .badge-gray   { background: #F3F4F6;          color: #4B5563; }
+
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+  /* ===== DRAWER ===== */
+  .scrim {
+    position: fixed; inset: 0; background: rgba(17,24,39,.42);
+    opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 90;
+  }
+  .scrim.open { opacity: 1; pointer-events: auto; }
+
+  .drawer {
+    position: fixed; top: 0; right: 0; bottom: 0;
+    width: 480px; max-width: 94vw; background: #fff;
+    box-shadow: -10px 0 40px rgba(0,0,0,.14);
+    transform: translateX(100%); transition: transform .3s cubic-bezier(.4,0,.2,1);
+    z-index: 100; display: flex; flex-direction: column;
+  }
+  .drawer.open { transform: none; }
+
+  .drawer-head {
+    padding: 20px 22px 16px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: flex-start; gap: 12px; flex-shrink: 0;
+  }
+  .drawer-eyebrow {
+    font-size: 10.5px; font-weight: 700; letter-spacing: .09em;
+    text-transform: uppercase; color: var(--text-muted);
+  }
+  .drawer-title {
+    font-size: 19px; font-weight: 800; letter-spacing: -0.4px;
+    margin-top: 3px; font-variant-numeric: tabular-nums;
+  }
+  .drawer-close {
+    width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border);
+    background: #fff; color: var(--text-secondary); cursor: pointer; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 14px;
+    transition: all .15s;
+  }
+  .drawer-close:hover { background: #F3F4F6; color: var(--text); }
+
+  .drawer-body { flex: 1; overflow-y: auto; padding: 0 22px 24px; }
+
+  .amount-hero {
+    padding: 20px 0 18px; border-bottom: 1px solid var(--border-soft);
+    display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap;
+  }
+  .amount-val { font-size: 34px; font-weight: 900; letter-spacing: -1.4px; line-height: 1; font-variant-numeric: tabular-nums; }
+  .amount-meta { font-size: 12.5px; color: var(--text-secondary); padding-bottom: 3px; }
+
+  .drawer-section { padding: 18px 0 4px; border-bottom: 1px solid var(--border-soft); }
+  .drawer-section:last-child { border-bottom: none; }
+  .section-label {
+    font-size: 10.5px; font-weight: 700; letter-spacing: .09em;
+    text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px;
+    display: flex; align-items: center; gap: 7px;
+  }
+  .section-label i { font-size: 11px; color: var(--primary); }
+
+  .kv { display: flex; align-items: baseline; gap: 14px; padding: 7px 0; font-size: 13px; }
+  .kv-k { color: var(--text-secondary); min-width: 142px; flex-shrink: 0; }
+  .kv-v { color: var(--text); font-weight: 500; text-align: right; margin-left: auto; font-variant-numeric: tabular-nums; }
+  .kv-v.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+
+  /* Plan progress */
+  .plan-box {
+    background: #FBFDFB; border: 1px solid #DFF0E3; border-radius: 12px;
+    padding: 16px; margin-bottom: 6px;
+  }
+  .plan-top { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .plan-name { font-size: 14px; font-weight: 700; color: var(--text); }
+  .plan-bar { height: 7px; border-radius: 20px; background: #E6EFE8; overflow: hidden; }
+  .plan-fill { height: 100%; border-radius: 20px; background: linear-gradient(90deg, var(--primary) 0%, #3E9E58 100%); }
+  .plan-bar-meta { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--text-secondary); margin-top: 7px; }
+
+  /* Installment list */
+  .inst {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 0; border-bottom: 1px dashed var(--border);
+    font-size: 12.5px;
+  }
+  .inst:last-child { border-bottom: none; }
+  .inst-n {
+    width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700;
+    background: #F3F4F6; color: var(--text-muted);
+  }
+  .inst-n.paid { background: var(--green-50); color: #15803D; }
+  .inst-n.current { background: var(--primary); color: #fff; }
+  .inst-n.failed { background: var(--red-50); color: #B91C1C; }
+  .inst-date { color: var(--text-2); }
+  .inst-amt { margin-left: auto; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .inst.is-this { background: #F6FBF7; margin: 0 -8px; padding-left: 8px; padding-right: 8px; border-radius: 6px; }
+
+  .note {
+    background: var(--amber-50); border: 1px solid #FDE68A; border-radius: 10px;
+    padding: 12px 14px; font-size: 12.5px; color: #92400E; line-height: 1.55;
+    display: flex; gap: 10px;
+  }
+  .note i { margin-top: 2px; }
+  .note.info { background: var(--blue-50); border-color: #BFDBFE; color: #1E40AF; }
+  .note.bad { background: var(--red-50); border-color: #FECACA; color: #991B1B; }
+
+  .empty { padding: 40px 20px; text-align: center; color: var(--text-muted); font-size: 13px; }
+
+  /* ===== PLACEHOLDER (tabs that already exist in production) ===== */
+  .placeholder {
+    background: #fff; border: 1px dashed #D1D5DB; border-radius: 14px;
+    padding: 72px 24px; text-align: center;
+  }
+  .placeholder-text {
+    font-size: 15px; font-weight: 600; color: var(--text-muted);
+    letter-spacing: .01em;
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ APP BAR ============ -->
+<div class="appbar">
+  <div class="appbar-inner">
+    <a class="appbar-logo" href="index.html">
+      <span class="logo-mark"><i class="fa-solid fa-credit-card"></i></span> Pay My Doc
+    </a>
+    <nav class="appbar-nav">
+      <a class="nav-link" href="admin-dashboard.html">Dashboard</a>
+      <a class="nav-link active" href="admin-practice-list.html">Practices</a>
+    </nav>
+    <div class="appbar-spacer"></div>
+    <div class="appbar-user">
+      <div class="avatar">SJ</div>
+      <span>Sahar Jane · Super Admin</span>
+    </div>
+  </div>
+</div>
+
+<div class="shell">
+
+  <!-- ============================ VIEW: PRACTICE DETAIL ============================ -->
+  <div id="view-detail">
+    <div class="page-head">
+      <a class="back-btn" href="admin-practice-list.html" title="Back to practices"><i class="fa-solid fa-arrow-left"></i></a>
+      <div>
+        <div class="page-title" id="detail-name">Springfield Dermatology</div>
+        <div class="page-sub">Manage practice information and settings.</div>
+      </div>
+      <div class="head-actions">
+        <button class="btn btn-link"><i class="fa-solid fa-rotate"></i> Sync from RecallHealth</button>
+        <button class="btn btn-link"><i class="fa-regular fa-clock"></i> Activity Log</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab" data-tab="basic" onclick="showTab('basic')">Basic Settings</button>
+      <button class="tab" data-tab="locations" onclick="showTab('locations')">Locations</button>
+      <button class="tab" data-tab="nmi" onclick="showTab('nmi')">NMI Configuration</button>
+      <button class="tab active" data-tab="transactions" onclick="showTab('transactions')">Transactions</button>
+    </div>
+
+    <!-- ---------- TAB: BASIC SETTINGS (lives in production) ---------- -->
+    <div class="tab-panel" id="panel-basic">
+      <div class="placeholder"><div class="placeholder-text">Placeholder</div></div>
+    </div>
+
+    <!-- ---------- TAB: LOCATIONS (lives in production) ---------- -->
+    <div class="tab-panel" id="panel-locations">
+      <div class="placeholder"><div class="placeholder-text">Placeholder</div></div>
+    </div>
+
+    <!-- ---------- TAB: NMI CONFIGURATION (lives in production) ---------- -->
+    <div class="tab-panel" id="panel-nmi">
+      <div class="placeholder"><div class="placeholder-text">Placeholder</div></div>
+    </div>
+
+
+    <!-- ---------- TAB: TRANSACTIONS ---------- -->
+    <div class="tab-panel active" id="panel-transactions">
+      <div class="card">
+        <div class="card-head"><div class="card-title">Transactions</div></div>
+        <div class="filter-bar">
+          <select class="select" id="filter-date" onchange="renderTxns()">
+            <option value="all">All Dates</option>
+            <option value="today">Today</option>
+            <option value="7">Last 7 days</option>
+            <option value="30">Last 30 days</option>
+          </select>
+          <input class="search" id="filter-search" type="text" placeholder="Search by MRN, first name, or last name" oninput="renderTxns()" />
+          <div style="flex:1"></div>
+          <button class="btn"><i class="fa-solid fa-file-export"></i> Export CSV</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Transaction ID</th>
+                <th>Date</th>
+                <th>Patient</th>
+                <th>MRN</th>
+                <th>Type</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>eDerm Posting</th>
+                <th>NMI Transaction ID</th>
+              </tr>
+            </thead>
+            <tbody id="txn-body"></tbody>
+          </table>
+        </div>
+        <div class="table-foot">
+          <span id="txn-count">Showing 0 of 0 entries</span>
+          <div class="spacer"></div>
+          <button class="btn" disabled style="opacity:.5;"><i class="fa-solid fa-chevron-left"></i> Prev</button>
+          <button class="btn">Next <i class="fa-solid fa-chevron-right"></i></button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ============ TRANSACTION DRAWER ============ -->
+<div class="scrim" id="scrim" onclick="closeDrawer()"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+  <div class="drawer-head">
+    <div>
+      <div class="drawer-eyebrow">Transaction</div>
+      <div class="drawer-title" id="drawer-title"></div>
+    </div>
+    <div style="flex:1"></div>
+    <button class="drawer-close" onclick="closeDrawer()" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <div class="drawer-body" id="drawer-body"></div>
+</aside>
+
+<script>
+/* ============================================================
+   DEMO DATA
+   ============================================================ */
+/* Jane Smith's 6-month plan, shared by her installment transaction */
+const JANE_PLAN = {
+  planId: 'PLAN-77214',
+  term: 6,
+  monthly: 202.00,
+  original: 1212.00,
+  startedOn: 'Jun 16, 2026',
+  autopay: true,
+  schedule: [
+    { n:1, date:'Jun 16, 2026', amt:202.00, state:'paid' },
+    { n:2, date:'Jul 16, 2026', amt:202.00, state:'paid' },
+    { n:3, date:'Aug 16, 2026', amt:202.00, state:'paid' },
+    { n:4, date:'Sep 16, 2026', amt:202.00, state:'paid' },
+    { n:5, date:'Oct 16, 2026', amt:202.00, state:'paid' },
+    { n:6, date:'Nov 16, 2026', amt:202.00, state:'current' },
+  ]
+};
+
+const MARCUS_PLAN = {
+  planId:'PLAN-76110', term:6, monthly:82.67, original:496.02,
+  startedOn:'Aug 20, 2026', autopay:true,
+  schedule:[
+    { n:1, date:'Aug 20, 2026', amt:82.67, state:'paid' },
+    { n:2, date:'Sep 20, 2026', amt:82.67, state:'paid' },
+    { n:3, date:'Oct 20, 2026', amt:82.67, state:'paid' },
+    { n:4, date:'Nov 15, 2026', amt:82.67, state:'failed' },
+    { n:5, date:'Dec 20, 2026', amt:82.67, state:'upcoming' },
+    { n:6, date:'Jan 20, 2027', amt:82.67, state:'upcoming' },
+  ]
+};
+
+const TXNS = [
+  {
+    id:'PMD-161126-953459', date:'Nov 16, 2026', time:'8:15 AM', patient:'Jane Smith', mrn:'11816341',
+    type:'Partial payment', amount:164.68, status:'Paid', posting:'Posted', nmi:'12813322072',
+    method:'Visa ····4242', cardType:'Visa', location:'Springfield Main',
+    settledOn:'Nov 17, 2026 2:00 AM',
+    postedOn:'Nov 16, 2026 8:15 AM', provider:'Dr. A. Whitfield',
+    dos:'Oct 28, 2026', visitType:'Medical (insured)', balanceBefore:702.68, balanceAfter:538.00,
+    plan:null, },
+  {
+    id:'PMD-161126-750858', date:'Nov 16, 2026', time:'8:15 AM', patient:'Jane Smith', mrn:'11816341',
+    type:'Payment plan installment', amount:202.00, status:'Paid', posting:'Posted', nmi:'12813321573',
+    method:'Visa ····4242', cardType:'Visa', location:'Springfield Main',
+    settledOn:'Nov 17, 2026 2:00 AM',
+    postedOn:'Nov 16, 2026 8:15 AM', provider:'Dr. A. Whitfield',
+    dos:'Jun 02, 2026', visitType:'Cosmetic (self-pay)', balanceBefore:202.00, balanceAfter:0.00,
+    plan: JANE_PLAN, installment: 6, },
+  {
+    id:'PMD-161126-548257', date:'Nov 16, 2026', time:'8:13 AM', patient:'Jane Smith', mrn:'11816341',
+    type:'Partial payment', amount:184.00, status:'Paid', posting:'Posted', nmi:'12813314010',
+    method:'HSA ····9031', cardType:'HSA / FSA', location:'Springfield Main',
+    settledOn:'Nov 17, 2026 2:00 AM',
+    postedOn:'Nov 16, 2026 8:13 AM', provider:'Dr. A. Whitfield',
+    dos:'Oct 28, 2026', visitType:'Medical (insured)', balanceBefore:886.68, balanceAfter:702.68,
+    plan:null, hsa:true,
+  },
+  {
+    id:'PMD-161126-345656', date:'Nov 16, 2026', time:'8:11 AM', patient:'Jane Smith', mrn:'11816341',
+    type:'Partial payment', amount:223.00, status:'Paid', posting:'Posted', nmi:'12813309020',
+    method:'Mastercard ····8810', cardType:'Mastercard', location:'Springfield South',
+    settledOn:'Nov 17, 2026 2:00 AM',
+    postedOn:'Nov 16, 2026 8:11 AM', provider:'Dr. M. Ortiz',
+    dos:'Oct 28, 2026', visitType:'Medical (insured)', balanceBefore:1109.68, balanceAfter:886.68,
+    plan:null, },
+  {
+    id:'PMD-161126-143055', date:'Nov 16, 2026', time:'8:09 AM', patient:'Jane Smith', mrn:'11816341',
+    type:'Partial payment', amount:302.44, status:'Paid', posting:'Retrying', nmi:'12813300297',
+    method:'Visa ····4242', cardType:'Visa', location:'Springfield Main',
+    settledOn:'Nov 17, 2026 2:00 AM',
+    postedOn:'Not yet posted', provider:'Dr. A. Whitfield',
+    dos:'Oct 28, 2026', visitType:'Medical (insured)', balanceBefore:1412.12, balanceAfter:1109.68,
+    plan:null, postingError:'The eDerm ledger write timed out (HTTP 504). The payment is captured and the funds are secured. Only the ledger post is pending. Next retry in 14 minutes; attempt 2 of 5.',
+  },
+  {
+    id:'PMD-161126-940454', date:'Nov 16, 2026', time:'8:09 AM', patient:'Jane Smith', mrn:'11816341',
+    type:'Partial payment', amount:205.00, status:'Paid', posting:'Posted', nmi:'12813299718',
+    method:'Apple Pay ····4242', cardType:'Apple Pay (Visa)', location:'Springfield Main',
+    settledOn:'Nov 17, 2026 2:00 AM',
+    postedOn:'Nov 16, 2026 8:09 AM', provider:'Dr. A. Whitfield',
+    dos:'Oct 28, 2026', visitType:'Medical (insured)', balanceBefore:1617.12, balanceAfter:1412.12,
+    plan:null, },
+  {
+    id:'PMD-161126-737853', date:'Nov 16, 2026', time:'8:05 AM', patient:'Jane Smith', mrn:'11816341',
+    type:'Partial payment', amount:175.00, status:'Paid', posting:'Posted', nmi:'12813287054',
+    method:'Visa ····4242', cardType:'Visa', location:'Springfield Main',
+    settledOn:'Nov 17, 2026 2:00 AM',
+    postedOn:'Nov 16, 2026 8:05 AM', provider:'Dr. A. Whitfield',
+    dos:'Oct 28, 2026', visitType:'Medical (insured)', balanceBefore:1792.12, balanceAfter:1617.12,
+    plan:null,
+  },
+  {
+    id:'PMD-151126-610922', date:'Nov 15, 2026', time:'4:42 PM', patient:'Marcus Lee', mrn:'11804772',
+    type:'Payment plan installment', amount:82.67, status:'Declined', posting:'Not posted', nmi:'12811940233',
+    method:'Visa ····1188', cardType:'Visa', location:'Springfield South',
+    settledOn:'Not settled',
+    postedOn:'Not yet posted', provider:'Dr. M. Ortiz',
+    dos:'Aug 20, 2026', visitType:'Cosmetic (self-pay)', balanceBefore:248.01, balanceAfter:248.01,
+    installment:4, plan: MARCUS_PLAN,
+    declineReason:'Card declined by the issuer for insufficient funds (NMI response 200). Nothing was captured and the plan balance is unchanged.',
+  },
+  {
+    id:'PMD-151126-480311', date:'Nov 15, 2026', time:'11:08 AM', patient:'Emily Park', mrn:'11799140',
+    type:'Payment in full', amount:421.60, status:'Paid', posting:'Posted', nmi:'12811522909',
+    method:'Visa ····4821', cardType:'Visa', location:'Springfield Main',
+    settledOn:'Nov 16, 2026 2:00 AM',
+    postedOn:'Nov 15, 2026 11:08 AM', provider:'Dr. A. Whitfield',
+    dos:'Nov 02, 2026', visitType:'Medical (insured)', balanceBefore:421.60, balanceAfter:0.00,
+    plan:null, },
+  {
+    id:'PMD-141126-220847', date:'Nov 14, 2026', time:'3:26 PM', patient:'Rachel Kim', mrn:'11788203',
+    type:'Refund', amount:-96.00, status:'Refunded', posting:'Posted', nmi:'12809771408',
+    method:'Mastercard ····2250', cardType:'Mastercard', location:'Springfield Main',
+    settledOn:'Nov 15, 2026 2:00 AM',
+    postedOn:'Nov 14, 2026 3:26 PM', provider:'Dr. M. Ortiz',
+    dos:'Oct 09, 2026', visitType:'Cosmetic (self-pay)', balanceBefore:0.00, balanceAfter:96.00,
+    plan:null,
+    refundOf:'PMD-091026-118204',
+  },
+];
+
+function showTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + name));
+}
+
+/* ============================================================
+   TRANSACTIONS TABLE
+   ============================================================ */
+const money = n => (n < 0 ? '−$' : '$') + Math.abs(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+
+function statusBadge(s) {
+  const map = { 'Paid':'badge-green', 'Declined':'badge-red', 'Refunded':'badge-violet', 'Pending':'badge-amber' };
+  return `<span class="badge ${map[s] || 'badge-gray'}">${s}</span>`;
+}
+function postingBadge(s) {
+  const map = { 'Posted':'badge-green', 'Retrying':'badge-amber', 'Not posted':'badge-gray', 'Failed':'badge-red' };
+  return `<span class="badge ${map[s] || 'badge-gray'}">${s}</span>`;
+}
+
+function filteredTxns() {
+  const q = (document.getElementById('filter-search').value || '').trim().toLowerCase();
+  const d = document.getElementById('filter-date').value;
+  return TXNS.filter(t => {
+    if (q && !(t.patient.toLowerCase().includes(q) || t.mrn.includes(q))) return false;
+    if (d === 'today' && t.date !== 'Nov 16, 2026') return false;
+    if (d === '7' && !['Nov 16, 2026','Nov 15, 2026','Nov 14, 2026'].includes(t.date)) return false;
+    return true;
+  });
+}
+
+function renderTxns() {
+  const rows = filteredTxns();
+  const body = document.getElementById('txn-body');
+  if (!rows.length) {
+    body.innerHTML = `<tr><td colspan="9"><div class="empty">No transactions match your filters.</div></td></tr>`;
+  } else {
+    body.innerHTML = rows.map(t => `
+      <tr data-id="${t.id}" onclick="openDrawer('${t.id}')">
+        <td class="cell-strong cell-mono">${t.id}</td>
+        <td>${t.date}, ${t.time}</td>
+        <td class="cell-strong">${t.patient}</td>
+        <td class="cell-mono">${t.mrn}</td>
+        <td>${t.type}</td>
+        <td class="cell-strong cell-mono">${money(t.amount)}</td>
+        <td>${statusBadge(t.status)}</td>
+        <td>${postingBadge(t.posting)}</td>
+        <td class="cell-mono cell-muted">${t.nmi}</td>
+      </tr>
+    `).join('');
+  }
+  document.getElementById('txn-count').textContent = `Showing ${rows.length} of ${TXNS.length} entries`;
+}
+
+/* ============================================================
+   DRAWER
+   ============================================================ */
+function kv(k, v, mono) {
+  return `<div class="kv"><span class="kv-k">${k}</span><span class="kv-v${mono ? ' mono' : ''}">${v}</span></div>`;
+}
+
+function planBlock(t) {
+  const p = t.plan;
+  const paid = p.schedule.filter(s => s.state === 'paid').length;
+  const pct = Math.round((paid / p.term) * 100);
+  const remaining = p.schedule.filter(s => s.state !== 'paid').reduce((a, s) => a + s.amt, 0);
+
+  const rows = p.schedule.map(s => {
+    const isThis = (t.installment === s.n);
+    let cls = 'inst-n', badge = '';
+    if (s.state === 'paid')     { cls += ' paid';    badge = `<span class="badge badge-green">Paid</span>`; }
+    if (s.state === 'current')  { cls += ' current'; badge = `<span class="badge badge-green">This payment</span>`; }
+    if (s.state === 'failed')   { cls += ' failed';  badge = `<span class="badge badge-red">Declined</span>`; }
+    if (s.state === 'upcoming') { badge = `<span class="badge badge-gray">Upcoming</span>`; }
+    return `<div class="inst${isThis ? ' is-this' : ''}">
+      <span class="${cls}">${s.n}</span>
+      <span class="inst-date">${s.date}</span>
+      ${badge}
+      <span class="inst-amt">${money(s.amt)}</span>
+    </div>`;
+  }).join('');
+
+  return `
+    <div class="drawer-section">
+      <div class="section-label"><i class="fa-solid fa-calendar-check"></i> Payment Plan</div>
+      <div class="plan-box">
+        <div class="plan-top">
+          <div class="plan-name">${p.term}-month plan · ${money(p.monthly)}/mo</div>
+          <div style="flex:1"></div>
+          <span class="badge ${p.autopay ? 'badge-green' : 'badge-gray'}">
+            <i class="fa-solid fa-bolt" style="font-size:9px;"></i> ${p.autopay ? 'Auto-pay on' : 'Manual'}
+          </span>
+        </div>
+        <div class="plan-bar"><div class="plan-fill" style="width:${pct}%"></div></div>
+        <div class="plan-bar-meta">
+          <span>${paid} of ${p.term} installments paid</span>
+          <span>${money(remaining)} remaining</span>
+        </div>
+      </div>
+      ${kv('Plan ID', p.planId, true)}
+      ${kv('Original balance', money(p.original))}
+      ${kv('Interest', '0%, no finance charge')}
+      ${kv('Plan started', p.startedOn)}
+      ${t.installment ? kv('This transaction', `Installment ${t.installment} of ${p.term}`) : ''}
+      <div style="margin-top:14px;">${rows}</div>
+    </div>`;
+}
+
+function openDrawer(id) {
+  const t = TXNS.find(x => x.id === id);
+  if (!t) return;
+
+  document.querySelectorAll('#txn-body tr').forEach(r => r.classList.toggle('selected', r.dataset.id === id));
+  document.getElementById('drawer-title').textContent = t.id;
+
+  const heroColor = t.amount < 0 ? 'var(--violet)' : (t.status === 'Declined' ? 'var(--red)' : 'var(--primary-deep)');
+
+  let html = `<div class="amount-hero">
+    <div class="amount-val" style="color:${heroColor}">${money(t.amount)}</div>
+    <div class="amount-meta">${t.type} · ${t.date}, ${t.time}</div>
+    <div style="flex:1"></div>
+    <div style="padding-bottom:4px;">${statusBadge(t.status)}</div>
+  </div>`;
+
+  /* Contextual alerts */
+  if (t.declineReason) {
+    html += `<div style="padding-top:16px;"><div class="note bad"><i class="fa-solid fa-circle-exclamation"></i><div><strong>Declined.</strong> ${t.declineReason}</div></div></div>`;
+  }
+  if (t.postingError) {
+    html += `<div style="padding-top:16px;"><div class="note"><i class="fa-solid fa-triangle-exclamation"></i><div><strong>eDerm posting pending.</strong> ${t.postingError}</div></div></div>`;
+  }
+  if (t.refundOf) {
+    html += `<div style="padding-top:16px;"><div class="note info"><i class="fa-solid fa-rotate-left"></i><div><strong>Refund of ${t.refundOf}</strong></div></div></div>`;
+  }
+  if (t.hsa) {
+    html += `<div style="padding-top:16px;"><div class="note info"><i class="fa-solid fa-notes-medical"></i><div><strong>Paid with an HSA/FSA card.</strong> Every line on this visit was medical-eligible, so the full amount routed to the HSA card.</div></div></div>`;
+  }
+
+  /* Patient */
+  html += `<div class="drawer-section">
+    <div class="section-label"><i class="fa-solid fa-user"></i> Patient</div>
+    ${kv('Name', t.patient)}
+    ${kv('MRN', t.mrn, true)}
+    ${kv('Location', t.location)}
+    ${kv('Provider', t.provider)}
+    ${kv('Date of service', t.dos)}
+    ${kv('Visit type', t.visitType)}
+  </div>`;
+
+  /* Plan */
+  if (t.plan) html += planBlock(t);
+
+  /* Payment details */
+  html += `<div class="drawer-section">
+    <div class="section-label"><i class="fa-solid fa-credit-card"></i> Payment Details</div>
+    ${kv('Amount', money(t.amount))}
+    ${kv('Method', t.method)}
+    ${kv('Card type', t.cardType)}
+    ${kv('Balance before', money(t.balanceBefore))}
+    ${kv('Balance after', money(t.balanceAfter))}
+  </div>`;
+
+  /* Gateway */
+  html += `<div class="drawer-section">
+    <div class="section-label"><i class="fa-solid fa-shield-halved"></i> Gateway (NMI)</div>
+    ${kv('NMI transaction ID', t.nmi, true)}
+    ${kv('Settlement', t.settledOn)}
+  </div>`;
+
+  /* eDerm posting */
+  html += `<div class="drawer-section">
+    <div class="section-label"><i class="fa-solid fa-file-invoice-dollar"></i> eDerm Posting</div>
+    <div class="kv"><span class="kv-k">Status</span><span class="kv-v">${postingBadge(t.posting)}</span></div>
+    ${kv('Posted at', t.postedOn)}
+  </div>`;
+
+  document.getElementById('drawer-body').innerHTML = html;
+  document.getElementById('drawer-body').scrollTop = 0;
+
+  document.getElementById('drawer').classList.add('open');
+  document.getElementById('scrim').classList.add('open');
+}
+
+function closeDrawer() {
+  document.getElementById('drawer').classList.remove('open');
+  document.getElementById('scrim').classList.remove('open');
+  document.querySelectorAll('#txn-body tr').forEach(r => r.classList.remove('selected'));
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
+
+/* ============================================================
+   INIT
+   ============================================================ */
+renderTxns();
+</script>
+</body>
+</html>

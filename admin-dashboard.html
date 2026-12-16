@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Pay My Doc Admin Dashboard</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --primary: #5CB85C;
+    --primary-dark: #3E8E41;
+    --primary-deep: #1F7A3A;
+    --green-50: #ECFDF3;
+    --amber: #F59E0B;
+    --amber-50: #FEF3C7;
+    --red: #EF4444;
+    --red-50: #FEE2E2;
+    --blue-50: #EFF6FF;
+    --violet-50: #EDE9FE;
+    --violet: #5B21B6;
+    --text: #111827;
+    --text-2: #374151;
+    --text-secondary: #6B7280;
+    --text-muted: #9CA3AF;
+    --border: #E5E7EB;
+    --border-soft: #F1F3F5;
+    --bg: #F7F7F5;
+    --card-bg: #FFFFFF;
+
+    /* Categorical chart palette: accent first, muted companions, slate last */
+    --chart-1: #5CB85C;
+    --chart-2: #4A7BA7;
+    --chart-3: #DFA545;
+    --chart-4: #A85F86;
+    --chart-5: #9AA8BC;
+    --chart-1-soft: #E8F5E9;
+  }
+
+  html, body { height: 100%; }
+  body {
+    font-family: 'Roboto', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ===== TOP BAR ===== */
+  .appbar { background: #fff; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 40; }
+  .appbar-inner {
+    max-width: 1440px; margin: 0 auto; padding: 0 28px; height: 58px;
+    display: flex; align-items: center; gap: 22px;
+  }
+  .appbar-logo {
+    display: flex; align-items: center; gap: 10px;
+    font-weight: 900; font-size: 16px; letter-spacing: -0.3px;
+    color: var(--text); text-decoration: none;
+  }
+  .logo-mark {
+    width: 32px; height: 32px; border-radius: 9px; background: var(--green-50);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--primary-deep); font-size: 14px;
+  }
+  .appbar-nav { display: flex; align-items: center; gap: 4px; }
+  .nav-link {
+    font-size: 13.5px; font-weight: 600; color: var(--text-secondary);
+    text-decoration: none; padding: 7px 14px; border-radius: 8px; transition: all .15s;
+  }
+  .nav-link:hover { background: #F3F4F6; color: var(--text); }
+  .nav-link.active { background: var(--green-50); color: var(--primary-deep); }
+  .appbar-spacer { flex: 1; }
+  .appbar-user { display: flex; align-items: center; gap: 9px; font-size: 13px; color: var(--text-2); font-weight: 500; }
+  .avatar {
+    width: 30px; height: 30px; border-radius: 50%; background: var(--primary); color: #fff;
+    display: flex; align-items: center; justify-content: center; font-size: 11.5px; font-weight: 700;
+  }
+
+  /* ===== SHELL ===== */
+  .shell { max-width: 1440px; margin: 0 auto; padding: 26px 28px 80px; }
+
+  .page-head { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 20px; }
+  .page-title { font-size: 27px; font-weight: 900; letter-spacing: -0.8px; color: var(--primary-deep); line-height: 1.15; }
+  .page-sub { font-size: 13.5px; color: var(--text-secondary); margin-top: 3px; }
+  .head-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; padding-top: 4px; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-family: inherit; font-size: 13px; font-weight: 600;
+    padding: 8px 14px; border-radius: 9px; border: 1px solid var(--border);
+    background: #fff; color: var(--text-2); cursor: pointer; transition: all .15s; white-space: nowrap;
+  }
+  .btn:hover { background: #F9FAFB; border-color: #D1D5DB; }
+  .btn i { font-size: 12px; }
+  .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: 0 2px 8px rgba(92,184,92,.25); }
+  .btn-primary:hover { background: var(--primary-dark); border-color: var(--primary-dark); }
+
+  /* ===== GLOBAL FILTER BAR ===== */
+  .filters {
+    background: #fff; border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px 18px; margin-bottom: 22px;
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    box-shadow: 0 1px 3px rgba(0,0,0,.04);
+  }
+  .filter-group { display: flex; flex-direction: column; gap: 5px; }
+  .filter-lbl {
+    font-size: 10px; font-weight: 700; letter-spacing: .07em;
+    text-transform: uppercase; color: var(--text-muted);
+  }
+  .select {
+    font-family: inherit; font-size: 13px; color: var(--text-2); font-weight: 500;
+    border: 1px solid var(--border); border-radius: 9px; padding: 8px 32px 8px 12px;
+    background: #fff; outline: none; cursor: pointer; appearance: none; min-width: 168px;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2.5'><polyline points='6 9 12 15 18 9'/></svg>");
+    background-repeat: no-repeat; background-position: right 11px center;
+  }
+  .select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(92,184,92,.12); }
+  .switch { width: 38px; height: 22px; border-radius: 20px; background: #D1D5DB; position: relative; transition: background .18s; flex-shrink: 0; }
+  .switch::after {
+    content: ''; position: absolute; top: 2.5px; left: 2.5px; width: 17px; height: 17px;
+    border-radius: 50%; background: #fff; transition: transform .18s; box-shadow: 0 1px 3px rgba(0,0,0,.25);
+  }
+  .switch.on { background: var(--primary); }
+  .switch.on::after { transform: translateX(16px); }
+  .filters .spacer { flex: 1; }
+
+  /* ===== KPI GRID ===== */
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 14px; margin-bottom: 20px;
+  }
+  @media (max-width: 1280px) { .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 720px)  { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+  .kpi {
+    background: #fff; border: 1px solid var(--border); border-radius: 13px;
+    padding: 16px 17px; box-shadow: 0 1px 3px rgba(0,0,0,.04);
+    min-width: 0; overflow: hidden;
+  }
+  .kpi-lbl {
+    font-size: 10.5px; font-weight: 700; letter-spacing: .06em;
+    text-transform: uppercase; color: var(--text-muted); line-height: 1.3;
+  }
+  .kpi-val {
+    font-size: clamp(19px, 1.55vw, 25px); font-weight: 800; letter-spacing: -0.8px;
+    margin-top: 9px; font-variant-numeric: tabular-nums; line-height: 1;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .kpi-foot { display: flex; align-items: center; gap: 7px; margin-top: 9px; flex-wrap: wrap; min-width: 0; }
+  .delta {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 20px;
+  }
+  .delta.up   { background: var(--green-50); color: #15803D; }
+  .delta.down { background: var(--red-50);   color: #B91C1C; }
+  .delta.flat { background: #F3F4F6;         color: #4B5563; }
+  .kpi-note { font-size: 11.5px; color: var(--text-muted); }
+  .spark { height: 30px; margin-top: 10px; min-width: 0; position: relative; }
+  .spark canvas { display: block; max-width: 100%; }
+
+  /* ===== CARDS / GRID ===== */
+  .row { display: grid; gap: 16px; margin-bottom: 20px; }
+  .row-2  { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+  .row-3  { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .row-21 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (max-width: 1100px) { .row-2, .row-3, .row-21 { grid-template-columns: minmax(0, 1fr); } }
+
+  .card {
+    background: var(--card-bg); border: 1px solid var(--border); border-radius: 14px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.04); overflow: hidden; display: flex; flex-direction: column;
+    min-width: 0;
+  }
+  .card-head { padding: 17px 20px 13px; display: flex; align-items: center; gap: 12px; min-width: 0; flex-wrap: wrap; }
+  .card-head > div:first-child { min-width: 0; }
+  .card-title { font-size: 15px; font-weight: 700; letter-spacing: -0.2px; }
+  .card-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+  .card-head .spacer { flex: 1; }
+  .card-body { padding: 0 20px 18px; flex: 1; min-width: 0; }
+
+  .seg {
+    display: inline-flex; background: #F3F4F6; border-radius: 8px; padding: 2px; gap: 2px;
+  }
+  .seg button {
+    font-family: inherit; font-size: 11.5px; font-weight: 600; color: var(--text-secondary);
+    background: none; border: none; padding: 5px 11px; border-radius: 6px; cursor: pointer; transition: all .15s;
+  }
+  .seg button.active { background: #fff; color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+
+  .chart-wrap { position: relative; width: 100%; min-width: 0; }
+  .chart-wrap canvas { display: block; max-width: 100%; }
+  .h-200 { height: 200px; }
+  .h-220 { height: 220px; }
+  .h-240 { height: 240px; }
+  .h-260 { height: 260px; }
+  .h-280 { height: 280px; }
+
+  /* ===== LEGEND ===== */
+  .legend { display: flex; flex-wrap: wrap; gap: 10px 16px; margin-top: 14px; }
+  .legend-item { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--text-2); }
+  .legend-dot { width: 9px; height: 9px; border-radius: 3px; flex-shrink: 0; }
+  .legend-val { color: var(--text-muted); font-variant-numeric: tabular-nums; }
+
+  /* ===== ADOPTION ===== */
+  .adopt-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; }
+  @media (max-width: 860px) { .adopt-grid { grid-template-columns: repeat(2, 1fr); } }
+  .adopt {
+    padding: 4px 20px; border-right: 1px solid var(--border-soft);
+  }
+  .adopt:last-child { border-right: none; }
+  .adopt-lbl { font-size: 11.5px; color: var(--text-secondary); font-weight: 500; }
+  .adopt-val { font-size: 31px; font-weight: 900; letter-spacing: -1.2px; margin: 7px 0 6px; font-variant-numeric: tabular-nums; line-height: 1; }
+
+  /* ===== TABLES ===== */
+  .table-wrap { overflow-x: auto; min-width: 0; max-width: 100%; }
+  table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 13px; }
+  thead th {
+    text-align: left; padding: 9px 16px; font-size: 10.5px; font-weight: 700;
+    letter-spacing: .07em; text-transform: uppercase; color: var(--text-muted);
+    background: #FBFCFD; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); white-space: nowrap;
+  }
+  thead th.num, tbody td.num { text-align: right; }
+  tbody td { padding: 12px 16px; border-bottom: 1px solid var(--border-soft); color: var(--text-2); white-space: nowrap; }
+  tbody tr { cursor: pointer; transition: background .12s; }
+  tbody tr:hover td { background: #F9FBF9; }
+  tbody tr:last-child td { border-bottom: none; }
+  .cell-strong { color: var(--text); font-weight: 500; }
+  .cell-mono { font-variant-numeric: tabular-nums; }
+  .cell-muted { color: var(--text-muted); }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px;
+    border-radius: 20px; font-size: 11.5px; font-weight: 600; white-space: nowrap;
+  }
+  .badge-green  { background: var(--green-50);  color: #15803D; }
+  .badge-amber  { background: var(--amber-50);  color: #B45309; }
+  .badge-red    { background: var(--red-50);    color: #B91C1C; }
+  .badge-violet { background: var(--violet-50); color: var(--violet); }
+  .badge-gray   { background: #F3F4F6;          color: #4B5563; }
+
+  .rate-cell { display: flex; align-items: center; gap: 9px; justify-content: flex-end; }
+  .rate-bar { width: 54px; height: 6px; border-radius: 20px; background: #EDF0ED; overflow: hidden; flex-shrink: 0; }
+  .rate-fill { height: 100%; border-radius: 20px; background: var(--chart-1); }
+  .trend-cell { width: 76px; height: 26px; }
+
+  .card-foot {
+    padding: 12px 20px; border-top: 1px solid var(--border-soft);
+    display: flex; align-items: center; background: #FBFCFD;
+  }
+  .foot-link {
+    font-size: 12.5px; font-weight: 600; color: var(--primary-dark);
+    text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .foot-link:hover { text-decoration: underline; }
+
+</style>
+</head>
+<body>
+
+<!-- ============ APP BAR ============ -->
+<div class="appbar">
+  <div class="appbar-inner">
+    <a class="appbar-logo" href="index.html">
+      <span class="logo-mark"><i class="fa-solid fa-credit-card"></i></span> Pay My Doc
+    </a>
+    <nav class="appbar-nav">
+      <a class="nav-link active" href="admin-dashboard.html">Dashboard</a>
+      <a class="nav-link" href="admin-practice-list.html">Practices</a>
+    </nav>
+    <div class="appbar-spacer"></div>
+    <div class="appbar-user">
+      <div class="avatar">SJ</div>
+      <span>Sahar Jane · Super Admin</span>
+    </div>
+  </div>
+</div>
+
+<div class="shell">
+
+  <div class="page-head">
+    <div>
+      <div class="page-title">Dashboard</div>
+      <div class="page-sub">Collections, payment activity and plan performance across the network.</div>
+    </div>
+    <div class="head-actions">
+      <button class="btn"><i class="fa-solid fa-file-export"></i> Export</button>
+    </div>
+  </div>
+
+  <!-- ============ GLOBAL FILTERS ============ -->
+  <div class="filters">
+    <div class="filter-group">
+      <span class="filter-lbl">Practice</span>
+      <select class="select" id="f-practice" onchange="applyFilters()">
+        <option value="all">All Practices</option>
+        <option>Charles County Dermatology Associates</option>
+        <option>Dermatology Center of Loudoun</option>
+        <option>Dermatology Of Miami</option>
+        <option>Derm One</option>
+        <option>Springfield Dermatology</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <span class="filter-lbl">Location</span>
+      <select class="select" id="f-location" onchange="applyFilters()">
+        <option value="all">All Locations</option>
+        <option>Main Office</option>
+        <option>Satellite Clinics</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <span class="filter-lbl">Date Range</span>
+      <select class="select" id="f-range" onchange="applyFilters()">
+        <option value="30">Last 30 days</option>
+        <option value="7">Last 7 days</option>
+        <option value="90">Last 90 days</option>
+        <option value="365">Last 12 months</option>
+      </select>
+    </div>
+    <div class="spacer"></div>
+  </div>
+
+  <!-- ============ KPI CARDS ============ -->
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-lbl">Total Collections</div>
+      <div class="kpi-val" style="color:var(--primary-deep);">$1.42M</div>
+      <div class="kpi-foot">
+        <span class="delta up"><i class="fa-solid fa-arrow-up" style="font-size:9px;"></i> 12.4%</span>
+      </div>
+      <div class="spark"><canvas id="sp-collections"></canvas></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl">Outstanding Balance</div>
+      <div class="kpi-val">$842K</div>
+      <div class="kpi-foot">
+        <span class="delta down"><i class="fa-solid fa-arrow-up" style="font-size:9px;"></i> 3.1%</span>
+      </div>
+      <div class="spark"><canvas id="sp-outstanding"></canvas></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl">Collection Rate</div>
+      <div class="kpi-val">62.8%</div>
+      <div class="kpi-foot">
+        <span class="delta up"><i class="fa-solid fa-arrow-up" style="font-size:9px;"></i> 2.6 pts</span>
+      </div>
+      <div class="spark"><canvas id="sp-rate"></canvas></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl">Total Transactions</div>
+      <div class="kpi-val">9,284</div>
+      <div class="kpi-foot">
+        <span class="delta up"><i class="fa-solid fa-arrow-up" style="font-size:9px;"></i> 8.7%</span>
+      </div>
+      <div class="spark"><canvas id="sp-txns"></canvas></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl">Average Payment</div>
+      <div class="kpi-val">$153.24</div>
+      <div class="kpi-foot">
+        <span class="delta up"><i class="fa-solid fa-arrow-up" style="font-size:9px;"></i> 3.4%</span>
+      </div>
+      <div class="spark"><canvas id="sp-avg"></canvas></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl">Active Payment Plans</div>
+      <div class="kpi-val">1,204</div>
+      <div class="kpi-foot">
+        <span class="delta up"><i class="fa-solid fa-arrow-up" style="font-size:9px;"></i> 6.2%</span>
+        <span class="kpi-note">$486K remaining</span>
+      </div>
+      <div class="spark"><canvas id="sp-plans"></canvas></div>
+    </div>
+  </div>
+
+  <!-- ============ COLLECTIONS OVER TIME ============ -->
+  <div class="card" style="margin-bottom:20px;">
+    <div class="card-head">
+      <div>
+        <div class="card-title">Collections Over Time</div>
+        <div class="card-sub">Collections across the selected date range</div>
+      </div>
+      <div class="spacer"></div>
+      <div class="seg" id="seg-grain">
+        <button onclick="setGrain('daily', this)">Daily</button>
+        <button class="active" onclick="setGrain('weekly', this)">Weekly</button>
+        <button onclick="setGrain('monthly', this)">Monthly</button>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="chart-wrap h-280"><canvas id="c-overtime"></canvas></div>
+    </div>
+  </div>
+
+  <!-- ============ COLLECTIONS BY PRACTICE + PAYMENT METHODS + TYPES ============ -->
+  <div class="row row-2">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Collections by Practice</div>
+          <div class="card-sub">Top 8 practices by amount collected</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="chart-wrap h-280"><canvas id="c-bypractice"></canvas></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Payment Methods</div>
+          <div class="card-sub">Share of total collected</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="chart-wrap h-220"><canvas id="c-methods"></canvas></div>
+        <div class="legend" id="lg-methods"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row row-3">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Payment Types</div>
+          <div class="card-sub">Full, partial and plan installments</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="chart-wrap h-220"><canvas id="c-types"></canvas></div>
+        <div class="legend" id="lg-types"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Payment Plan Performance</div>
+          <div class="card-sub">Status of all plans in range</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="chart-wrap h-220"><canvas id="c-planperf"></canvas></div>
+        <div class="legend" id="lg-planperf"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Agent-Assisted Payments</div>
+          <div class="card-sub">Collected with AI Agent and RCM Agent help</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="chart-wrap h-220"><canvas id="c-agent"></canvas></div>
+        <div class="legend" id="lg-agent"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ============ AGENT BREAKDOWN ============ -->
+  <div class="card" style="margin-bottom:20px;">
+    <div class="card-head">
+      <div>
+        <div class="card-title">Agent Performance</div>
+        <div class="card-sub">Payments the AI Agent and RCM Agent helped collect</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="adopt-grid">
+        <div class="adopt">
+          <div class="adopt-lbl">AI Agent Collected</div>
+          <div class="adopt-val" style="color:var(--primary-deep);">$386K</div>
+          <span class="delta up"><i class="fa-solid fa-arrow-up" style="font-size:9px;"></i> 18.2%</span>
+        </div>
+        <div class="adopt">
+          <div class="adopt-lbl">RCM Agent Collected</div>
+          <div class="adopt-val">$248K</div>
+          <span class="delta up"><i class="fa-solid fa-arrow-up" style="font-size:9px;"></i> 9.6%</span>
+        </div>
+        <div class="adopt">
+          <div class="adopt-lbl">Agent-Assisted Share</div>
+          <div class="adopt-val">44.6%</div>
+          <span class="kpi-note">of total collections</span>
+        </div>
+        <div class="adopt">
+          <div class="adopt-lbl">Plans Set Up by Agents</div>
+          <div class="adopt-val">612</div>
+          <span class="kpi-note">51% of active plans</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ UPCOMING + EXPECTED ============ -->
+  <div class="row row-21">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Upcoming Collections</div>
+          <div class="card-sub">Scheduled plan installments</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="chart-wrap h-260"><canvas id="c-upcoming"></canvas></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Expected from Payment Plans</div>
+          <div class="card-sub">Full remaining value of all active plans, not limited by date range</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:2px 0 14px;">
+          <div style="font-size:33px;font-weight:900;letter-spacing:-1.3px;color:var(--primary-deep);font-variant-numeric:tabular-nums;line-height:1;">$486,240</div>
+          <div style="font-size:12.5px;color:var(--text-secondary);">across 1,204 active plans</div>
+        </div>
+        <div class="chart-wrap h-200"><canvas id="c-expected"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ RECENT TRANSACTIONS ============ -->
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <div class="card-title">Recent Transactions</div>
+        <div class="card-sub">Latest activity across the network</div>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Transaction ID</th>
+            <th>Patient</th>
+            <th>Practice</th>
+            <th>Date &amp; Time</th>
+            <th>Method</th>
+            <th>Type</th>
+            <th class="num">Amount</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="recent-body"></tbody>
+      </table>
+    </div>
+    <div class="card-foot">
+      <a class="foot-link" href="admin-practices.html">View all transactions <i class="fa-solid fa-arrow-right" style="font-size:10px;"></i></a>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ============================================================
+   PALETTE
+   ============================================================ */
+const C1 = '#5CB85C', C2 = '#4A7BA7', C3 = '#DFA545', C4 = '#A85F86', C5 = '#9AA8BC';
+const C1_SOFT = '#E8F5E9';
+const PALETTE = [C1, C2, C3, C4, C5];
+
+Chart.defaults.font.family = "'Roboto', system-ui, sans-serif";
+Chart.defaults.font.size = 11.5;
+Chart.defaults.color = '#6B7280';
+Chart.defaults.plugins.legend.display = false;
+Chart.defaults.plugins.tooltip.backgroundColor = '#111827';
+Chart.defaults.plugins.tooltip.padding = 10;
+Chart.defaults.plugins.tooltip.cornerRadius = 8;
+Chart.defaults.plugins.tooltip.titleFont = { weight: '700', size: 12 };
+Chart.defaults.plugins.tooltip.bodyFont = { size: 12 };
+Chart.defaults.plugins.tooltip.displayColors = true;
+Chart.defaults.plugins.tooltip.boxPadding = 4;
+Chart.defaults.maintainAspectRatio = false;
+
+const fmtMoney = v => '$' + Math.round(v).toLocaleString();
+const fmtMoneyK = v => v >= 1000000 ? '$' + (v/1000000).toFixed(2) + 'M'
+                     : v >= 1000    ? '$' + Math.round(v/1000) + 'K'
+                     : '$' + Math.round(v);
+
+const gridX = { grid: { display: false }, border: { display: false } };
+const gridY = {
+  grid: { color: '#F1F3F5', drawTicks: false },
+  border: { display: false },
+  ticks: { padding: 8 }
+};
+
+/* ============================================================
+   SPARKLINES (KPI cards)
+   ============================================================ */
+function sparkline(id, data, color, fill) {
+  const el = document.getElementById(id);
+  if (!el) return null;
+  return new Chart(el, {
+    type: 'line',
+    data: {
+      labels: data.map((_, i) => i),
+      datasets: [{
+        data, borderColor: color, borderWidth: 2,
+        backgroundColor: fill || 'transparent', fill: !!fill,
+        pointRadius: 0, tension: 0.38
+      }]
+    },
+    options: {
+      plugins: { tooltip: { enabled: false } },
+      scales: { x: { display: false }, y: { display: false } },
+      layout: { padding: 1 }
+    }
+  });
+}
+
+sparkline('sp-collections', [82,91,86,104,98,117,112,126,121,138,133,142], C1, 'rgba(92,184,92,.13)');
+sparkline('sp-outstanding', [88,86,89,87,91,90,93,91,94,92,95,94], C3);
+sparkline('sp-rate',        [57,58,57,59,60,59,61,60,62,61,62,63], C1);
+sparkline('sp-txns',        [640,690,670,720,760,740,800,830,810,870,900,928], C2);
+sparkline('sp-avg',         [146,148,147,150,149,151,150,152,151,153,152,153], C2);
+sparkline('sp-plans',       [980,1010,1040,1060,1090,1110,1130,1150,1160,1180,1195,1204], C1);
+
+/* ============================================================
+   COLLECTIONS OVER TIME
+   ============================================================ */
+const GRAIN = {
+  daily: {
+    labels: ['Nov 1','Nov 4','Nov 7','Nov 10','Nov 13','Nov 16','Nov 19','Nov 22','Nov 25','Nov 28','Dec 1','Dec 4','Dec 7','Dec 10'],
+    current:  [38,42,36,49,44,58,52,61,47,66,59,71,64,74]
+  },
+  weekly: {
+    labels: ['Sep 27','Oct 4','Oct 11','Oct 18','Oct 25','Nov 1','Nov 8','Nov 15','Nov 22','Nov 29','Dec 6','Dec 13'],
+    current:  [228,246,239,268,281,274,302,318,309,341,356,372]
+  },
+  monthly: {
+    labels: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+    current:  [892,934,901,1012,988,1074,1046,1138,1102,1216,1288,1420]
+  }
+};
+let grain = 'weekly';
+
+const overtimeChart = new Chart(document.getElementById('c-overtime'), {
+  type: 'line',
+  data: { labels: [], datasets: [] },
+  options: {
+    interaction: { mode: 'index', intersect: false },
+    plugins: {
+      tooltip: { callbacks: { label: c => c.dataset.label + ': ' + fmtMoney(c.parsed.y * 1000) } }
+    },
+    scales: {
+      x: gridX,
+      y: { ...gridY, beginAtZero: true, ticks: { ...gridY.ticks, callback: v => fmtMoneyK(v * 1000) } }
+    }
+  }
+});
+
+function renderOvertime() {
+  const g = GRAIN[grain];
+  const ds = [{
+    label: 'Collections', data: g.current,
+    borderColor: C1, borderWidth: 2.5,
+    backgroundColor: ctx => {
+      const { ctx: c, chartArea } = ctx.chart;
+      if (!chartArea) return 'rgba(92,184,92,.14)';
+      const grad = c.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+      grad.addColorStop(0, 'rgba(92,184,92,.26)');
+      grad.addColorStop(1, 'rgba(92,184,92,.01)');
+      return grad;
+    },
+    fill: true, pointRadius: 0, pointHoverRadius: 4,
+    pointHoverBackgroundColor: C1, tension: 0.35, order: 1
+  }];
+  overtimeChart.data.labels = g.labels;
+  overtimeChart.data.datasets = ds;
+  overtimeChart.update();
+}
+
+function setGrain(g, btn) {
+  grain = g;
+  document.querySelectorAll('#seg-grain button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderOvertime();
+}
+
+
+renderOvertime();
+
+/* ============================================================
+   COLLECTIONS BY PRACTICE (horizontal bar)
+   ============================================================ */
+const BY_PRACTICE = [
+  ['Dermatology Of Miami', 214800],
+  ['Charles County Derm Associates', 186400],
+  ['Dermatology Center of Loudoun', 171200],
+  ['Derm One', 158600],
+  ['Dermatology & Skin Cancer Center', 142900],
+  ['Dermatology Associates of Westlake', 128300],
+  ['Springfield Dermatology', 114700],
+  ['Dorset Street Dermatology', 98200],
+];
+
+new Chart(document.getElementById('c-bypractice'), {
+  type: 'bar',
+  data: {
+    labels: BY_PRACTICE.map(p => p[0]),
+    datasets: [{
+      data: BY_PRACTICE.map(p => p[1]),
+      backgroundColor: C1, hoverBackgroundColor: '#3E8E41',
+      borderRadius: 5, barThickness: 17
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    plugins: { tooltip: { callbacks: { label: c => fmtMoney(c.parsed.x) } } },
+    scales: {
+      x: { ...gridY, beginAtZero: true, ticks: { ...gridY.ticks, callback: v => fmtMoneyK(v) } },
+      y: { ...gridX, ticks: { autoSkip: false, font: { size: 11 },
+           callback: function(v) { const s = this.getLabelForValue(v); return s.length > 26 ? s.slice(0, 25) + '…' : s; } } }
+    }
+  }
+});
+
+/* ============================================================
+   DONUTS
+   ============================================================ */
+function donut(canvasId, legendId, rows, centerLabel) {
+  const total = rows.reduce((a, r) => a + r[1], 0);
+  const colors = rows.map((r, i) => r[2] || PALETTE[i % PALETTE.length]);
+
+  const centerText = {
+    id: 'centerText-' + canvasId,
+    afterDraw(chart) {
+      const { ctx, chartArea } = chart;
+      if (!chartArea) return;
+      const x = (chartArea.left + chartArea.right) / 2;
+      const y = (chartArea.top + chartArea.bottom) / 2;
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#111827';
+      ctx.font = '800 20px Roboto, system-ui, sans-serif';
+      ctx.fillText(centerLabel.value, x, y + 2);
+      ctx.fillStyle = '#9CA3AF';
+      ctx.font = '600 10px Roboto, system-ui, sans-serif';
+      ctx.fillText(centerLabel.caption.toUpperCase(), x, y + 18);
+      ctx.restore();
+    }
+  };
+
+  new Chart(document.getElementById(canvasId), {
+    type: 'doughnut',
+    data: {
+      labels: rows.map(r => r[0]),
+      datasets: [{
+        data: rows.map(r => r[1]), backgroundColor: colors,
+        borderWidth: 2, borderColor: '#fff', hoverOffset: 5
+      }]
+    },
+    options: {
+      cutout: '66%',
+      plugins: {
+        tooltip: {
+          callbacks: {
+            label: c => {
+              const pct = ((c.parsed / total) * 100).toFixed(1);
+              return c.label + ': ' + pct + '%';
+            }
+          }
+        }
+      }
+    },
+    plugins: [centerText]
+  });
+
+  document.getElementById(legendId).innerHTML = rows.map((r, i) => `
+    <div class="legend-item">
+      <span class="legend-dot" style="background:${colors[i]}"></span>
+      ${r[0]} <span class="legend-val">${((r[1] / total) * 100).toFixed(1)}%</span>
+    </div>`).join('');
+}
+
+donut('c-methods', 'lg-methods', [
+  ['Credit card', 5420],
+  ['Debit card', 2180],
+  ['ACH / bank', 980],
+  ['HSA / FSA', 540],
+  ['Digital wallet', 164],
+], { value: '9,284', caption: 'payments' });
+
+donut('c-types', 'lg-types', [
+  ['Payment in full', 4890],
+  ['Partial payment', 2640],
+  ['Plan installment', 1754],
+], { value: '$153', caption: 'avg payment' });
+
+donut('c-planperf', 'lg-planperf', [
+  ['Active',    1204, C1],
+  ['Completed',  682, C2],
+  ['Cancelled',   37, C5],
+], { value: '1,923', caption: 'total plans' });
+
+donut('c-agent', 'lg-agent', [
+  ['AI Agent',       386000, C1],
+  ['RCM Agent',      248000, C2],
+  ['No agent',       788000, C5],
+], { value: '44.6%', caption: 'agent assisted' });
+
+/* ============================================================
+   UPCOMING COLLECTIONS
+   ============================================================ */
+new Chart(document.getElementById('c-upcoming'), {
+  type: 'bar',
+  data: {
+    labels: ['Next 7 days', 'Next 30 days', 'Next 90 days'],
+    datasets: [{
+      data: [48200, 186400, 486000],
+      backgroundColor: [C1, C2, C3],
+      borderRadius: 6, barThickness: 62
+    }]
+  },
+  options: {
+    plugins: {
+      tooltip: { callbacks: { label: c => fmtMoney(c.parsed.y) + ' expected' } }
+    },
+    scales: {
+      x: gridX,
+      y: { ...gridY, beginAtZero: true, ticks: { ...gridY.ticks, callback: v => fmtMoneyK(v) } }
+    }
+  }
+});
+
+/* ============================================================
+   EXPECTED FROM PAYMENT PLANS
+   Full remaining value of every active plan, by the month the
+   installment falls due. Independent of the global date range.
+   ============================================================ */
+new Chart(document.getElementById('c-expected'), {
+  type: 'bar',
+  data: {
+    labels: ['Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun+'],
+    datasets: [{
+      label: 'Scheduled installments',
+      data: [98400, 92100, 84600, 71300, 58200, 44900, 36740],
+      backgroundColor: C1, hoverBackgroundColor: '#3E8E41',
+      borderRadius: 5, barThickness: 26
+    }]
+  },
+  options: {
+    plugins: {
+      tooltip: { callbacks: { label: c => fmtMoney(c.parsed.y) + ' scheduled' } }
+    },
+    scales: {
+      x: gridX,
+      y: { ...gridY, beginAtZero: true, ticks: { ...gridY.ticks, callback: v => fmtMoneyK(v) } }
+    }
+  }
+});
+
+/* ============================================================
+   RECENT TRANSACTIONS
+   ============================================================ */
+const RECENT = [
+  ['PMD-161126-953459','Jane Smith','Springfield Dermatology','Nov 16, 8:15 AM','Visa ····4242','Partial payment',164.68,'Paid'],
+  ['PMD-161126-750858','Jane Smith','Springfield Dermatology','Nov 16, 8:15 AM','Visa ····4242','Plan installment',202.00,'Paid'],
+  ['PMD-161126-612204','Daniel Okafor','Dermatology Of Miami','Nov 16, 8:02 AM','ACH ····8810','Payment in full',486.00,'Paid'],
+  ['PMD-161126-548257','Jane Smith','Springfield Dermatology','Nov 16, 8:13 AM','HSA ····9031','Partial payment',184.00,'Paid'],
+  ['PMD-161126-409871','Priya Raman','Derm One','Nov 16, 7:54 AM','Visa ····1188','Plan installment',82.67,'Declined'],
+  ['PMD-161126-331042','Tomas Guerra','Dermatology Center of Loudoun','Nov 16, 7:41 AM','Mastercard ····2250','Payment in full',312.40,'Paid'],
+  ['PMD-151126-220847','Rachel Kim','Dermatology Of Miami','Nov 15, 3:26 PM','Mastercard ····2250','Refund',-96.00,'Refunded'],
+  ['PMD-151126-118663','Emily Park','Charles County Derm Associates','Nov 15, 11:08 AM','Visa ····4821','Payment in full',421.60,'Paid'],
+];
+
+const statusBadge = s => {
+  const map = { 'Paid':'badge-green', 'Declined':'badge-red', 'Refunded':'badge-violet', 'Pending':'badge-amber' };
+  return `<span class="badge ${map[s] || 'badge-gray'}">${s}</span>`;
+};
+
+document.getElementById('recent-body').innerHTML = RECENT.map(r => `
+  <tr onclick="location.href='admin-practices.html'">
+    <td class="cell-strong cell-mono">${r[0]}</td>
+    <td class="cell-strong">${r[1]}</td>
+    <td>${r[2]}</td>
+    <td>${r[3]}</td>
+    <td>${r[4]}</td>
+    <td>${r[5]}</td>
+    <td class="num cell-mono cell-strong" style="${r[6] < 0 ? 'color:var(--violet)' : ''}">${r[6] < 0 ? '-$' + Math.abs(r[6]).toFixed(2) : '$' + r[6].toFixed(2)}</td>
+    <td>${statusBadge(r[7])}</td>
+  </tr>
+`).join('');
+
+/* ============================================================
+   FILTERS (prototype: filters are wired but data is static)
+   ============================================================ */
+function applyFilters() {
+  /* In the prototype every widget reads the same fixture set, so changing a
+     filter does not alter the numbers. The controls are here to show the
+     intended global-filter behaviour. */
+}
+</script>
+</body>
+</html>

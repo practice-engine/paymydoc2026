@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Pay My Doc Practices</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --primary: #5CB85C;
+    --primary-dark: #3E8E41;
+    --primary-deep: #1F7A3A;
+    --green-50: #ECFDF3;
+    --text: #111827;
+    --text-2: #374151;
+    --text-secondary: #6B7280;
+    --text-muted: #9CA3AF;
+    --border: #E5E7EB;
+    --border-soft: #F1F3F5;
+    --bg: #F7F7F5;
+  }
+
+  html, body { height: 100%; }
+  body {
+    font-family: 'Roboto', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ===== TOP BAR ===== */
+  .appbar { background: #fff; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 40; }
+  .appbar-inner {
+    max-width: 1440px; margin: 0 auto; padding: 0 28px; height: 58px;
+    display: flex; align-items: center; gap: 22px;
+  }
+  .appbar-logo {
+    display: flex; align-items: center; gap: 10px;
+    font-weight: 900; font-size: 16px; letter-spacing: -0.3px;
+    color: var(--text); text-decoration: none;
+  }
+  .logo-mark {
+    width: 32px; height: 32px; border-radius: 9px; background: var(--green-50);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--primary-deep); font-size: 14px;
+  }
+  .appbar-nav { display: flex; align-items: center; gap: 4px; }
+  .nav-link {
+    font-size: 13.5px; font-weight: 600; color: var(--text-secondary);
+    text-decoration: none; padding: 7px 14px; border-radius: 8px; transition: all .15s;
+  }
+  .nav-link:hover { background: #F3F4F6; color: var(--text); }
+  .nav-link.active { background: var(--green-50); color: var(--primary-deep); }
+  .appbar-spacer { flex: 1; }
+  .appbar-user { display: flex; align-items: center; gap: 9px; font-size: 13px; color: var(--text-2); font-weight: 500; }
+  .avatar {
+    width: 30px; height: 30px; border-radius: 50%; background: var(--primary); color: #fff;
+    display: flex; align-items: center; justify-content: center; font-size: 11.5px; font-weight: 700;
+  }
+
+  /* ===== SHELL ===== */
+  .shell { max-width: 1440px; margin: 0 auto; padding: 34px 28px 80px; }
+
+  .page-title { font-size: 31px; font-weight: 900; letter-spacing: -1px; color: var(--primary-deep); line-height: 1.1; }
+  .page-sub { font-size: 14px; color: var(--text-secondary); margin-top: 7px; }
+
+  /* ===== TOOLBAR ===== */
+  .toolbar {
+    display: flex; align-items: center; gap: 16px;
+    margin: 26px 0 18px; flex-wrap: wrap;
+  }
+  .search {
+    font-family: inherit; font-size: 13.5px; color: var(--text-2);
+    border: 1px solid var(--border); border-radius: 10px;
+    padding: 11px 15px; background: #fff; outline: none; width: 420px; max-width: 100%;
+  }
+  .search::placeholder { color: var(--text-muted); }
+  .search:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(92,184,92,.12); }
+  .toolbar .spacer { flex: 1; }
+
+  .tool-link {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 13.5px; font-weight: 600; color: var(--primary-dark);
+    background: none; border: none; font-family: inherit;
+    padding: 8px 10px; border-radius: 8px; cursor: pointer; transition: background .15s;
+    text-decoration: none; white-space: nowrap;
+  }
+  .tool-link:hover { background: var(--green-50); }
+  .tool-link i { font-size: 13px; }
+
+  /* ===== TABLE ===== */
+  .table-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 12px;
+    overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.04);
+  }
+  .table-scroll { max-height: 620px; overflow-y: auto; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+
+  thead th {
+    position: sticky; top: 0; z-index: 2;
+    text-align: left; padding: 13px 20px;
+    font-size: 11px; font-weight: 700; letter-spacing: .06em;
+    text-transform: uppercase; color: var(--text-muted);
+    background: #FAFAF9; border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  thead th.num { text-align: left; }
+
+  tbody td {
+    padding: 15px 20px; border-bottom: 1px solid var(--border-soft);
+    color: var(--text-2); white-space: nowrap; vertical-align: middle;
+  }
+  tbody tr { cursor: pointer; transition: background .12s; }
+  tbody tr:hover td { background: #FAFBFA; }
+  tbody tr:last-child td { border-bottom: none; }
+
+  .c-ref    { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+  .c-name   { color: var(--text); font-weight: 600; }
+  .c-legal  { color: var(--primary-dark); }
+  .c-amt    { font-variant-numeric: tabular-nums; }
+  .c-arrow  { width: 48px; text-align: right; color: var(--text-muted); font-size: 14px; }
+  tbody tr:hover .c-arrow { color: var(--primary-dark); }
+
+  .table-foot {
+    padding: 13px 20px; font-size: 12.5px; color: var(--text-secondary);
+    border-top: 1px solid var(--border-soft); background: #FBFCFD;
+  }
+
+  .empty { padding: 48px 20px; text-align: center; color: var(--text-muted); font-size: 13.5px; }
+</style>
+</head>
+<body>
+
+<!-- ============ APP BAR ============ -->
+<div class="appbar">
+  <div class="appbar-inner">
+    <a class="appbar-logo" href="index.html">
+      <span class="logo-mark"><i class="fa-solid fa-credit-card"></i></span> Pay My Doc
+    </a>
+    <nav class="appbar-nav">
+      <a class="nav-link" href="admin-dashboard.html">Dashboard</a>
+      <a class="nav-link active" href="admin-practice-list.html">Practices</a>
+    </nav>
+    <div class="appbar-spacer"></div>
+    <div class="appbar-user">
+      <div class="avatar">SJ</div>
+      <span>Sahar Jane · Super Admin</span>
+    </div>
+  </div>
+</div>
+
+<div class="shell">
+
+  <div class="page-title">Practices</div>
+  <div class="page-sub">Manage settings across your network. Click any practice to edit its configuration.</div>
+
+  <div class="toolbar">
+    <input class="search" id="search" type="text"
+           placeholder="Search by practice legal name, friendly name or ID" oninput="render()" />
+    <div class="spacer"></div>
+    <button class="tool-link"><i class="fa-regular fa-file-lines"></i> Export NMI Configuration</button>
+    <button class="tool-link"><i class="fa-solid fa-plus"></i> Create NMI Merchant</button>
+    <button class="tool-link"><i class="fa-solid fa-rotate"></i> Sync from RecallHealth</button>
+  </div>
+
+  <div class="table-card">
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>PM Ref ID</th>
+            <th>Friendly Name</th>
+            <th>Legal Name</th>
+            <th class="num">Min. Payment Plan A…</th>
+            <th class="num">Min. Partial Payment…</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="body"></tbody>
+      </table>
+    </div>
+    <div class="table-foot" id="foot"></div>
+  </div>
+
+</div>
+
+<script>
+/* Practices. Springfield routes into the prototype's transactions view;
+   every other row points at the production configuration screen. */
+const PRACTICES = [
+  { ref:2822, friendly:'Charles County Dermatology Associates', legal:'Integrated Dermatology of White Plains',  plan:50, partial:50 },
+  { ref:3886, friendly:'DermASAP of Integrated Dermatology',    legal:'Integrated Dermatology of Quincy',        plan:0,  partial:0 },
+  { ref:415,  friendly:'Dermatology and Aesthetics Center of Utah', legal:'Integrated Dermatology of Bountiful', plan:50, partial:50 },
+  { ref:4211, friendly:'Dermatology Associates of Westlake',    legal:'Integrated Dermatology of Westlake Village', plan:50, partial:50 },
+  { ref:4914, friendly:'Dermatology Center of Loudoun',         legal:'Integrated Dermatology of Loudoun',       plan:50, partial:50 },
+  { ref:3405, friendly:'Dermatology Consultants of Gloucester', legal:'Integrated Dermatology of Gloucester',    plan:50, partial:50 },
+  { ref:264,  friendly:'Dermatology of Boca',                   legal:'Dermatology of Boca',                     plan:50, partial:50 },
+  { ref:4242, friendly:'Dermatology Of Miami',                  legal:'Integrated Dermatology of Sunset Drive',  plan:50, partial:50 },
+  { ref:5005, friendly:'Dermatology & Skin Cancer Center',      legal:'Integrated Dermatology of Clarkston',     plan:50, partial:50 },
+  { ref:4415, friendly:'Derm One',                              legal:'Integrated Dermatology of Bluefield',     plan:50, partial:50 },
+  { ref:4063, friendly:'Dorset Street Dermatology',             legal:'Integrated Dermatology of South Burlington', plan:50, partial:50 },
+  { ref:2290, friendly:'Springfield Dermatology',               legal:'Integrated Dermatology of Springfield',   plan:50, partial:50, href:'admin-practices.html' },
+  { ref:3177, friendly:'Lakeshore Skin Institute',              legal:'Integrated Dermatology of Evanston',      plan:50, partial:50 },
+  { ref:4788, friendly:'Mountain West Dermatology',             legal:'Integrated Dermatology of Lakewood',      plan:25, partial:25 },
+  { ref:3920, friendly:'Northside Dermatology Group',           legal:'Integrated Dermatology of Sandy Springs', plan:50, partial:50 },
+  { ref:2614, friendly:'Piedmont Skin Specialists',             legal:'Integrated Dermatology of Greensboro',    plan:50, partial:50 },
+  { ref:5120, friendly:'Riverbend Dermatology',                 legal:'Integrated Dermatology of Eugene',        plan:0,  partial:0 },
+  { ref:4501, friendly:'Suncoast Dermatology Partners',         legal:'Integrated Dermatology of Sarasota',      plan:50, partial:50 },
+];
+
+const money = n => '$' + n.toFixed(2);
+
+function render() {
+  const q = (document.getElementById('search').value || '').trim().toLowerCase();
+  const rows = PRACTICES.filter(p =>
+    !q || p.friendly.toLowerCase().includes(q) || p.legal.toLowerCase().includes(q) || String(p.ref).includes(q)
+  );
+
+  const body = document.getElementById('body');
+  if (!rows.length) {
+    body.innerHTML = `<tr><td colspan="6"><div class="empty">No practices match your search.</div></td></tr>`;
+  } else {
+    body.innerHTML = rows.map(p => `
+      <tr onclick="location.href='${p.href || 'admin-practices.html'}'">
+        <td class="c-ref">${p.ref}</td>
+        <td class="c-name">${p.friendly}</td>
+        <td class="c-legal">${p.legal}</td>
+        <td class="c-amt">${money(p.plan)}</td>
+        <td class="c-amt">${money(p.partial)}</td>
+        <td class="c-arrow"><i class="fa-solid fa-arrow-right"></i></td>
+      </tr>
+    `).join('');
+  }
+
+  document.getElementById('foot').textContent =
+    `Showing ${rows.length} of ${PRACTICES.length} practices`;
+}
+
+render();
+</script>
+</body>
+</html>
